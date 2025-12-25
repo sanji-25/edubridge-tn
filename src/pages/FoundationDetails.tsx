@@ -13,7 +13,8 @@ import {
   CheckCircle2,
   BookmarkPlus,
   AlertCircle,
-  User
+  User,
+  Sparkles
 } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -28,17 +29,27 @@ export default function FoundationDetails() {
   if (!foundation) {
     return (
       <Layout>
-        <div className="container-page text-center py-16">
-          <h1 className="text-2xl font-bold text-foreground mb-4">Foundation Not Found</h1>
-          <p className="text-muted-foreground mb-6">
-            The foundation you're looking for doesn't exist.
-          </p>
-          <Button asChild>
-            <Link to="/foundations">
-              <ArrowLeft className="h-4 w-4" />
-              Back to Foundations
-            </Link>
-          </Button>
+        <div className="container-page text-center py-16 relative">
+          {/* Background Effects */}
+          <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-destructive/10 rounded-full blur-3xl animate-pulse-soft" />
+          </div>
+          
+          <div className="glass-strong rounded-2xl p-12 max-w-md mx-auto border border-white/10">
+            <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+              <AlertCircle className="h-8 w-8 text-destructive" />
+            </div>
+            <h1 className="text-2xl font-bold gradient-text mb-4">Foundation Not Found</h1>
+            <p className="text-muted-foreground mb-6">
+              The foundation you're looking for doesn't exist.
+            </p>
+            <Button asChild variant="hero">
+              <Link to="/foundations">
+                <ArrowLeft className="h-4 w-4" />
+                Back to Foundations
+              </Link>
+            </Button>
+          </div>
         </div>
       </Layout>
     );
@@ -56,13 +67,22 @@ export default function FoundationDetails() {
 
   return (
     <Layout>
-      <div className="container-page">
+      {/* Background Effects */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse-soft" />
+        <div className="absolute bottom-1/3 left-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-secondary/20 rounded-full blur-3xl animate-float" />
+      </div>
+
+      <div className="container-page relative">
         {/* Back Button */}
         <Link
           to="/foundations"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6 group animate-fade-in"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <div className="p-1.5 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
+            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-0.5 transition-transform" />
+          </div>
           Back to Foundations
         </Link>
 
@@ -70,60 +90,77 @@ export default function FoundationDetails() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Header Card */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-                <div>
-                  <h1 className="text-2xl font-bold text-foreground mb-2">
-                    {foundation.name}
-                  </h1>
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span>{foundation.location}, {foundation.district}</span>
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+              
+              <div className="relative">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass border border-primary/20 mb-3">
+                      <Sparkles className="h-3 w-3 text-primary animate-pulse-soft" />
+                      <span className="text-xs font-medium text-primary">Foundation Details</span>
+                    </div>
+                    <h1 className="text-2xl md:text-3xl font-bold mb-2">
+                      <span className="gradient-text">{foundation.name}</span>
+                    </h1>
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <div className="p-1 rounded-full bg-secondary/50">
+                        <MapPin className="h-3 w-3" />
+                      </div>
+                      <span>{foundation.location}, {foundation.district}</span>
+                    </div>
                   </div>
+                  <Button
+                    variant={isSaved ? 'secondary' : 'outline'}
+                    onClick={handleSave}
+                    className="shrink-0 glass border-white/20 hover:border-primary/30"
+                  >
+                    <BookmarkPlus className="h-4 w-4" />
+                    {isSaved ? 'Saved' : 'Save'}
+                  </Button>
                 </div>
-                <Button
-                  variant={isSaved ? 'secondary' : 'outline'}
-                  onClick={handleSave}
-                  className="shrink-0"
-                >
-                  <BookmarkPlus className="h-4 w-4" />
-                  {isSaved ? 'Saved' : 'Save'}
-                </Button>
-              </div>
 
-              {/* Support Types */}
-              <div className="flex flex-wrap gap-2">
-                {foundation.supportTypes.map((type) => (
-                  <SupportBadge key={type} type={type} />
-                ))}
+                {/* Support Types */}
+                <div className="flex flex-wrap gap-2">
+                  {foundation.supportTypes.map((type) => (
+                    <SupportBadge key={type} type={type} />
+                  ))}
+                </div>
               </div>
             </div>
 
             {/* About */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
-              <h2 className="font-semibold text-foreground mb-3">About the Foundation</h2>
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+              <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                About the Foundation
+              </h2>
               <p className="text-muted-foreground leading-relaxed">{foundation.about}</p>
             </div>
 
             {/* Eligibility */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '0.15s' }}>
               <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-success" />
+                <div className="p-1 rounded-full bg-success/20">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                </div>
                 Eligibility Criteria
               </h2>
               <p className="text-muted-foreground leading-relaxed">{foundation.eligibility}</p>
             </div>
 
             {/* Required Documents */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '0.2s' }}>
               <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                <FileText className="h-5 w-5 text-info" />
+                <div className="p-1 rounded-full bg-info/20">
+                  <FileText className="h-4 w-4 text-info" />
+                </div>
                 Required Documents
               </h2>
               <ul className="space-y-2">
                 {foundation.documents.map((doc, index) => (
                   <li key={index} className="flex items-start gap-2 text-muted-foreground">
-                    <span className="w-1.5 h-1.5 bg-primary rounded-full mt-2 shrink-0" />
+                    <span className="w-1.5 h-1.5 bg-gradient-to-r from-primary to-accent rounded-full mt-2 shrink-0" />
                     {doc}
                   </li>
                 ))}
@@ -131,9 +168,12 @@ export default function FoundationDetails() {
             </div>
 
             {/* Important Notice */}
-            <div className="bg-accent/10 border border-accent/30 rounded-xl p-6">
-              <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+            <div className="glass rounded-2xl border border-accent/30 p-6 animate-slide-up relative overflow-hidden" style={{ animationDelay: '0.25s' }}>
+              <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-transparent" />
+              <div className="relative flex items-start gap-3">
+                <div className="p-1.5 rounded-full bg-accent/20 shrink-0">
+                  <AlertCircle className="h-4 w-4 text-accent" />
+                </div>
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">Important Notice</h3>
                   <p className="text-sm text-muted-foreground">
@@ -148,13 +188,16 @@ export default function FoundationDetails() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Classes Supported */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
-              <h2 className="font-semibold text-foreground mb-3">Classes Supported</h2>
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+              <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                Classes Supported
+              </h2>
               <div className="flex flex-wrap gap-2">
                 {foundation.classesSupported.map((cls) => (
                   <span
                     key={cls}
-                    className="px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-sm font-medium"
+                    className="px-3 py-1.5 bg-gradient-to-r from-primary/20 to-primary/10 text-primary rounded-lg text-sm font-medium border border-primary/20"
                   >
                     Class {cls}
                   </span>
@@ -164,9 +207,11 @@ export default function FoundationDetails() {
 
             {/* Deadlines */}
             {foundation.deadlines && (
-              <div className="bg-card rounded-xl border border-border p-6 shadow-card">
+              <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '0.15s' }}>
                 <h2 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-accent" />
+                  <div className="p-1 rounded-full bg-accent/20">
+                    <Calendar className="h-4 w-4 text-accent" />
+                  </div>
                   Important Dates
                 </h2>
                 <p className="text-muted-foreground">{foundation.deadlines}</p>
@@ -174,38 +219,51 @@ export default function FoundationDetails() {
             )}
 
             {/* Contact Details */}
-            <div className="bg-card rounded-xl border border-border p-6 shadow-card">
-              <h2 className="font-semibold text-foreground mb-4">Contact Details</h2>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <User className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Contact Person</p>
-                    <p className="font-medium text-foreground">{foundation.contactPerson}</p>
+            <div className="glass-strong rounded-2xl border border-white/10 p-6 animate-slide-up relative overflow-hidden" style={{ animationDelay: '0.2s' }}>
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+              
+              <div className="relative">
+                <h2 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+                  <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  Contact Details
+                </h2>
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-1.5 rounded-full bg-secondary/50">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Contact Person</p>
+                      <p className="font-medium text-foreground">{foundation.contactPerson}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Phone className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Phone</p>
-                    <a 
-                      href={`tel:${foundation.phone}`} 
-                      className="font-medium text-primary hover:underline"
-                    >
-                      {foundation.phone}
-                    </a>
+                  <div className="flex items-start gap-3">
+                    <div className="p-1.5 rounded-full bg-primary/10">
+                      <Phone className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Phone</p>
+                      <a 
+                        href={`tel:${foundation.phone}`} 
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {foundation.phone}
+                      </a>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Email</p>
-                    <a 
-                      href={`mailto:${foundation.email}`} 
-                      className="font-medium text-primary hover:underline break-all"
-                    >
-                      {foundation.email}
-                    </a>
+                  <div className="flex items-start gap-3">
+                    <div className="p-1.5 rounded-full bg-primary/10">
+                      <Mail className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Email</p>
+                      <a 
+                        href={`mailto:${foundation.email}`} 
+                        className="font-medium text-primary hover:underline break-all"
+                      >
+                        {foundation.email}
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
