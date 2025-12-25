@@ -2,22 +2,26 @@ import { BookOpen, Home, GraduationCap, Users } from 'lucide-react';
 import type { SupportType } from '@/data/foundations';
 import { cn } from '@/lib/utils';
 
-const supportConfig: Record<SupportType, { icon: React.ElementType; className: string }> = {
+const supportConfig: Record<SupportType, { icon: React.ElementType; className: string; gradient: string }> = {
   Scholarship: { 
     icon: GraduationCap, 
-    className: 'bg-success/15 text-success border-success/30' 
+    className: 'bg-success/10 text-success border-success/20',
+    gradient: 'from-success/20 to-success/5'
   },
   Coaching: { 
     icon: BookOpen, 
-    className: 'bg-info/15 text-info border-info/30' 
+    className: 'bg-info/10 text-info border-info/20',
+    gradient: 'from-info/20 to-info/5'
   },
   Hostel: { 
     icon: Home, 
-    className: 'bg-accent/15 text-accent border-accent/30' 
+    className: 'bg-accent/10 text-accent border-accent/20',
+    gradient: 'from-accent/20 to-accent/5'
   },
   Mentoring: { 
     icon: Users, 
-    className: 'bg-primary/15 text-primary border-primary/30' 
+    className: 'bg-primary/10 text-primary border-primary/20',
+    gradient: 'from-primary/20 to-primary/5'
   },
 };
 
@@ -33,12 +37,13 @@ export function SupportBadge({ type, className }: SupportBadgeProps) {
   return (
     <span
       className={cn(
-        "badge-support border",
+        "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-sm transition-all duration-300 hover:scale-105",
+        `bg-gradient-to-r ${config.gradient}`,
         config.className,
         className
       )}
     >
-      <Icon className="h-3 w-3 mr-1" />
+      <Icon className="h-3.5 w-3.5" />
       {type}
     </span>
   );
