@@ -15,231 +15,288 @@ interface RobotProps {
 }
 
 function Robot({ mousePosition, isHoveringButton, isBlinking }: RobotProps) {
-  const leftPupilRef = useRef<THREE.Mesh>(null);
-  const rightPupilRef = useRef<THREE.Mesh>(null);
+  const leftEyeRef = useRef<THREE.Mesh>(null);
+  const rightEyeRef = useRef<THREE.Mesh>(null);
   const headRef = useRef<THREE.Group>(null);
-  const leftEyelidRef = useRef<THREE.Mesh>(null);
-  const rightEyelidRef = useRef<THREE.Mesh>(null);
-  const mouthRef = useRef<THREE.Group>(null);
+  const bodyRef = useRef<THREE.Group>(null);
+  const smileRef = useRef<THREE.Mesh>(null);
 
-  useFrame(() => {
-    if (!leftPupilRef.current || !rightPupilRef.current || !headRef.current) return;
+  useFrame((state) => {
+    if (!headRef.current) return;
 
-    // Calculate target position for pupils based on mouse
-    const targetX = mousePosition.x * 0.15;
-    const targetY = mousePosition.y * 0.1;
+    // Calculate target position for eyes based on mouse
+    const targetX = mousePosition.x * 0.08;
+    const targetY = mousePosition.y * 0.05;
 
-    // Smoothly move pupils
-    leftPupilRef.current.position.x = THREE.MathUtils.lerp(
-      leftPupilRef.current.position.x,
-      -0.45 + targetX,
-      0.1
-    );
-    leftPupilRef.current.position.y = THREE.MathUtils.lerp(
-      leftPupilRef.current.position.y,
-      0.15 + targetY,
-      0.1
-    );
-    rightPupilRef.current.position.x = THREE.MathUtils.lerp(
-      rightPupilRef.current.position.x,
-      0.45 + targetX,
-      0.1
-    );
-    rightPupilRef.current.position.y = THREE.MathUtils.lerp(
-      rightPupilRef.current.position.y,
-      0.15 + targetY,
-      0.1
-    );
-
-    // Subtle head movement
-    headRef.current.rotation.y = THREE.MathUtils.lerp(
-      headRef.current.rotation.y,
-      mousePosition.x * 0.2,
-      0.05
-    );
-    headRef.current.rotation.x = THREE.MathUtils.lerp(
-      headRef.current.rotation.x,
-      -mousePosition.y * 0.1,
-      0.05
-    );
-
-    // Blink animation
-    if (leftEyelidRef.current && rightEyelidRef.current) {
-      const targetScale = isBlinking ? 1 : 0;
-      leftEyelidRef.current.scale.y = THREE.MathUtils.lerp(
-        leftEyelidRef.current.scale.y,
-        targetScale,
-        0.3
+    // Move eyes to follow cursor
+    if (leftEyeRef.current) {
+      leftEyeRef.current.position.x = THREE.MathUtils.lerp(
+        leftEyeRef.current.position.x,
+        -0.28 + targetX,
+        0.08
       );
-      rightEyelidRef.current.scale.y = THREE.MathUtils.lerp(
-        rightEyelidRef.current.scale.y,
-        targetScale,
-        0.3
+      leftEyeRef.current.position.y = THREE.MathUtils.lerp(
+        leftEyeRef.current.position.y,
+        0.05 + targetY,
+        0.08
+      );
+    }
+    if (rightEyeRef.current) {
+      rightEyeRef.current.position.x = THREE.MathUtils.lerp(
+        rightEyeRef.current.position.x,
+        0.28 + targetX,
+        0.08
+      );
+      rightEyeRef.current.position.y = THREE.MathUtils.lerp(
+        rightEyeRef.current.position.y,
+        0.05 + targetY,
+        0.08
       );
     }
 
-    // Smile animation
-    if (mouthRef.current) {
-      const targetRotation = isHoveringButton ? 0.15 : 0;
-      mouthRef.current.rotation.x = THREE.MathUtils.lerp(
-        mouthRef.current.rotation.x,
-        targetRotation,
+    // Subtle head tilt following cursor
+    headRef.current.rotation.y = THREE.MathUtils.lerp(
+      headRef.current.rotation.y,
+      mousePosition.x * 0.15,
+      0.04
+    );
+    headRef.current.rotation.x = THREE.MathUtils.lerp(
+      headRef.current.rotation.x,
+      -mousePosition.y * 0.08,
+      0.04
+    );
+    headRef.current.rotation.z = THREE.MathUtils.lerp(
+      headRef.current.rotation.z,
+      mousePosition.x * 0.05,
+      0.04
+    );
+
+    // Body follows head slightly
+    if (bodyRef.current) {
+      bodyRef.current.rotation.y = THREE.MathUtils.lerp(
+        bodyRef.current.rotation.y,
+        mousePosition.x * 0.08,
+        0.03
+      );
+    }
+
+    // Eye blink - scale Y
+    const blinkScale = isBlinking ? 0.1 : 1;
+    if (leftEyeRef.current) {
+      leftEyeRef.current.scale.y = THREE.MathUtils.lerp(
+        leftEyeRef.current.scale.y,
+        blinkScale,
+        0.4
+      );
+    }
+    if (rightEyeRef.current) {
+      rightEyeRef.current.scale.y = THREE.MathUtils.lerp(
+        rightEyeRef.current.scale.y,
+        blinkScale,
+        0.4
+      );
+    }
+
+    // Smile gets bigger when hovering buttons
+    if (smileRef.current) {
+      const smileScale = isHoveringButton ? 1.3 : 1;
+      smileRef.current.scale.x = THREE.MathUtils.lerp(
+        smileRef.current.scale.x,
+        smileScale,
+        0.1
+      );
+      smileRef.current.scale.y = THREE.MathUtils.lerp(
+        smileRef.current.scale.y,
+        smileScale,
         0.1
       );
     }
   });
 
   return (
-    <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
-      <group ref={headRef}>
-        {/* Robot Head */}
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[1.8, 1.4, 1.2]} />
-          <meshStandardMaterial color="#6366f1" metalness={0.8} roughness={0.2} />
+    <Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.4}>
+      <group position={[0, 0, 0]}>
+        {/* Shadow */}
+        <mesh position={[0, -1.6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 0.5, 1]}>
+          <circleGeometry args={[0.5, 32]} />
+          <meshBasicMaterial color="#1a1a2e" transparent opacity={0.3} />
         </mesh>
 
-        {/* Head top detail */}
-        <mesh position={[0, 0.85, 0]}>
-          <cylinderGeometry args={[0.15, 0.2, 0.3, 8]} />
-          <meshStandardMaterial color="#818cf8" metalness={0.9} roughness={0.1} />
-        </mesh>
+        {/* Body Group */}
+        <group ref={bodyRef} position={[0, -0.9, 0]}>
+          {/* Main Body - egg/oval shape */}
+          <mesh>
+            <sphereGeometry args={[0.55, 32, 32]} />
+            <meshStandardMaterial 
+              color="#f0f4f8" 
+              metalness={0.1} 
+              roughness={0.3}
+            />
+          </mesh>
+          
+          {/* Body top connection */}
+          <mesh position={[0, 0.45, 0]}>
+            <cylinderGeometry args={[0.18, 0.25, 0.2, 16]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
+          </mesh>
 
-        {/* Antenna */}
-        <mesh position={[0, 1.1, 0]}>
-          <sphereGeometry args={[0.12, 16, 16]} />
-          <meshStandardMaterial 
-            color={isHoveringButton ? "#22d3ee" : "#f472b6"} 
-            emissive={isHoveringButton ? "#22d3ee" : "#f472b6"} 
-            emissiveIntensity={isHoveringButton ? 1 : 0.5} 
-          />
-        </mesh>
+          {/* Body highlight/shine */}
+          <mesh position={[-0.2, 0.15, 0.4]}>
+            <sphereGeometry args={[0.08, 16, 16]} />
+            <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
+          </mesh>
 
-        {/* Left Eye Socket */}
-        <mesh position={[-0.45, 0.15, 0.55]}>
-          <cylinderGeometry args={[0.32, 0.32, 0.15, 32]} />
-          <meshStandardMaterial color="#1e1b4b" />
-        </mesh>
+          {/* Cyan belt/accent line */}
+          <mesh position={[0, -0.15, 0.48]}>
+            <boxGeometry args={[0.5, 0.04, 0.08]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
+            />
+          </mesh>
+          <mesh position={[-0.22, -0.15, 0.44]}>
+            <boxGeometry args={[0.08, 0.04, 0.12]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
+            />
+          </mesh>
+          <mesh position={[0.22, -0.15, 0.44]}>
+            <boxGeometry args={[0.08, 0.04, 0.12]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
+            />
+          </mesh>
 
-        {/* Left Eye White */}
-        <mesh position={[-0.45, 0.15, 0.63]}>
-          <circleGeometry args={[0.28, 32]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
+          {/* Left Arm */}
+          <group position={[-0.55, 0.05, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.18, 16, 16]} />
+              <meshStandardMaterial color="#f0f4f8" metalness={0.1} roughness={0.3} />
+            </mesh>
+          </group>
 
-        {/* Left Pupil */}
-        <mesh position={[-0.45, 0.15, 0.65]} ref={leftPupilRef}>
-          <circleGeometry args={[0.12, 32]} />
-          <meshStandardMaterial color="#1e1b4b" />
-        </mesh>
-
-        {/* Left Eye Highlight */}
-        <mesh position={[-0.38, 0.22, 0.66]}>
-          <circleGeometry args={[0.04, 16]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
-
-        {/* Left Eyelid (for blinking) */}
-        <mesh position={[-0.45, 0.15, 0.64]} ref={leftEyelidRef} scale={[1, 0, 1]}>
-          <planeGeometry args={[0.65, 0.65]} />
-          <meshStandardMaterial color="#6366f1" side={THREE.DoubleSide} />
-        </mesh>
-
-        {/* Right Eye Socket */}
-        <mesh position={[0.45, 0.15, 0.55]}>
-          <cylinderGeometry args={[0.32, 0.32, 0.15, 32]} />
-          <meshStandardMaterial color="#1e1b4b" />
-        </mesh>
-
-        {/* Right Eye White */}
-        <mesh position={[0.45, 0.15, 0.63]}>
-          <circleGeometry args={[0.28, 32]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
-
-        {/* Right Pupil */}
-        <mesh position={[0.45, 0.15, 0.65]} ref={rightPupilRef}>
-          <circleGeometry args={[0.12, 32]} />
-          <meshStandardMaterial color="#1e1b4b" />
-        </mesh>
-
-        {/* Right Eye Highlight */}
-        <mesh position={[0.52, 0.22, 0.66]}>
-          <circleGeometry args={[0.04, 16]} />
-          <meshStandardMaterial color="#ffffff" />
-        </mesh>
-
-        {/* Right Eyelid (for blinking) */}
-        <mesh position={[0.45, 0.15, 0.64]} ref={rightEyelidRef} scale={[1, 0, 1]}>
-          <planeGeometry args={[0.65, 0.65]} />
-          <meshStandardMaterial color="#6366f1" side={THREE.DoubleSide} />
-        </mesh>
-
-        {/* Mouth Group */}
-        <group ref={mouthRef} position={[0, -0.35, 0.55]}>
-          {/* Mouth base - changes based on hover */}
-          {isHoveringButton ? (
-            // Happy smile
-            <>
-              <mesh position={[0, 0, 0.02]}>
-                <torusGeometry args={[0.25, 0.06, 8, 16, Math.PI]} />
-                <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.3} />
-              </mesh>
-            </>
-          ) : (
-            // Normal mouth/speaker grill
-            <>
-              <mesh position={[0, 0, 0]}>
-                <boxGeometry args={[0.8, 0.25, 0.1]} />
-                <meshStandardMaterial color="#1e1b4b" />
-              </mesh>
-              {/* Mouth Lines */}
-              {[-0.25, 0, 0.25].map((x, i) => (
-                <mesh key={i} position={[x, 0, 0.06]}>
-                  <boxGeometry args={[0.08, 0.18, 0.02]} />
-                  <meshStandardMaterial color="#4f46e5" metalness={0.5} />
-                </mesh>
-              ))}
-            </>
-          )}
+          {/* Right Arm */}
+          <group position={[0.55, 0.05, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.18, 16, 16]} />
+              <meshStandardMaterial color="#f0f4f8" metalness={0.1} roughness={0.3} />
+            </mesh>
+          </group>
         </group>
 
-        {/* Ear Pieces */}
-        <mesh position={[-0.95, 0.1, 0]}>
-          <boxGeometry args={[0.15, 0.4, 0.4]} />
-          <meshStandardMaterial color="#818cf8" metalness={0.8} roughness={0.2} />
-        </mesh>
-        <mesh position={[0.95, 0.1, 0]}>
-          <boxGeometry args={[0.15, 0.4, 0.4]} />
-          <meshStandardMaterial color="#818cf8" metalness={0.8} roughness={0.2} />
-        </mesh>
+        {/* Head Group */}
+        <group ref={headRef} position={[0, 0.35, 0]}>
+          {/* Head - rounded pill shape */}
+          <mesh>
+            <capsuleGeometry args={[0.5, 0.4, 16, 32]} />
+            <meshStandardMaterial 
+              color="#f0f4f8" 
+              metalness={0.15} 
+              roughness={0.25}
+            />
+          </mesh>
+          
+          {/* Head outline/border */}
+          <mesh>
+            <capsuleGeometry args={[0.52, 0.42, 16, 32]} />
+            <meshStandardMaterial 
+              color="#334155" 
+              metalness={0.3} 
+              roughness={0.4}
+              transparent
+              opacity={0.15}
+            />
+          </mesh>
 
-        {/* Cheek lights - glow more when happy */}
-        <mesh position={[-0.7, -0.1, 0.5]}>
-          <sphereGeometry args={[0.08, 16, 16]} />
-          <meshStandardMaterial 
-            color={isHoveringButton ? "#f472b6" : "#22d3ee"} 
-            emissive={isHoveringButton ? "#f472b6" : "#22d3ee"} 
-            emissiveIntensity={isHoveringButton ? 1.2 : 0.8} 
-          />
-        </mesh>
-        <mesh position={[0.7, -0.1, 0.5]}>
-          <sphereGeometry args={[0.08, 16, 16]} />
-          <meshStandardMaterial 
-            color={isHoveringButton ? "#f472b6" : "#22d3ee"} 
-            emissive={isHoveringButton ? "#f472b6" : "#22d3ee"} 
-            emissiveIntensity={isHoveringButton ? 1.2 : 0.8} 
-          />
-        </mesh>
+          {/* Head highlight */}
+          <mesh position={[-0.25, 0.35, 0.35]}>
+            <sphereGeometry args={[0.12, 16, 16]} />
+            <meshStandardMaterial color="#ffffff" transparent opacity={0.5} />
+          </mesh>
 
-        {/* Eyebrows - raise when happy */}
-        <mesh position={[-0.45, isHoveringButton ? 0.5 : 0.45, 0.58]} rotation={[0, 0, isHoveringButton ? 0.1 : 0]}>
-          <boxGeometry args={[0.35, 0.08, 0.05]} />
-          <meshStandardMaterial color="#4f46e5" />
-        </mesh>
-        <mesh position={[0.45, isHoveringButton ? 0.5 : 0.45, 0.58]} rotation={[0, 0, isHoveringButton ? -0.1 : 0]}>
-          <boxGeometry args={[0.35, 0.08, 0.05]} />
-          <meshStandardMaterial color="#4f46e5" />
-        </mesh>
+          {/* Visor/Face screen - dark rounded rectangle */}
+          <mesh position={[0, 0.05, 0.42]}>
+            <capsuleGeometry args={[0.28, 0.55, 8, 16]} />
+            <meshStandardMaterial 
+              color="#1e3a5f" 
+              metalness={0.5} 
+              roughness={0.1}
+            />
+          </mesh>
+
+          {/* Visor inner glow */}
+          <mesh position={[0, 0.05, 0.43]}>
+            <capsuleGeometry args={[0.26, 0.5, 8, 16]} />
+            <meshStandardMaterial 
+              color="#0f2847" 
+              metalness={0.6} 
+              roughness={0.05}
+            />
+          </mesh>
+
+          {/* Left Eye - half circle/cute style */}
+          <mesh ref={leftEyeRef} position={[-0.28, 0.05, 0.52]}>
+            <sphereGeometry args={[0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 1 : 0.6}
+            />
+          </mesh>
+
+          {/* Right Eye - half circle/cute style */}
+          <mesh ref={rightEyeRef} position={[0.28, 0.05, 0.52]}>
+            <sphereGeometry args={[0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 1 : 0.6}
+            />
+          </mesh>
+
+          {/* Smile */}
+          <mesh ref={smileRef} position={[0, -0.12, 0.52]} rotation={[0, 0, Math.PI]}>
+            <torusGeometry args={[0.12, 0.025, 8, 16, Math.PI]} />
+            <meshStandardMaterial 
+              color="#67e8f9" 
+              emissive="#67e8f9" 
+              emissiveIntensity={isHoveringButton ? 1.2 : 0.5}
+            />
+          </mesh>
+
+          {/* Left Ear */}
+          <mesh position={[-0.58, 0.1, 0]}>
+            <capsuleGeometry args={[0.12, 0.15, 8, 16]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
+          </mesh>
+
+          {/* Right Ear */}
+          <mesh position={[0.58, 0.1, 0]}>
+            <capsuleGeometry args={[0.12, 0.15, 8, 16]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
+          </mesh>
+
+          {/* Antenna base */}
+          <mesh position={[0, 0.72, 0]}>
+            <cylinderGeometry args={[0.06, 0.08, 0.12, 8]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.3} roughness={0.3} />
+          </mesh>
+
+          {/* Antenna ball */}
+          <mesh position={[0, 0.85, 0]}>
+            <sphereGeometry args={[0.08, 16, 16]} />
+            <meshStandardMaterial 
+              color={isHoveringButton ? "#f472b6" : "#67e8f9"} 
+              emissive={isHoveringButton ? "#f472b6" : "#67e8f9"} 
+              emissiveIntensity={isHoveringButton ? 1.5 : 0.8}
+            />
+          </mesh>
+        </group>
       </group>
     </Float>
   );
@@ -273,26 +330,48 @@ export function RobotCompanion() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // Random blinking
+  // Random blinking with varying intervals
   useEffect(() => {
-    const blinkInterval = setInterval(() => {
-      // Random chance to blink
-      if (Math.random() > 0.7) {
+    const scheduleBlink = () => {
+      const delay = 1500 + Math.random() * 3000; // 1.5s to 4.5s
+      return setTimeout(() => {
         setIsBlinking(true);
-        setTimeout(() => setIsBlinking(false), 150);
-      }
-    }, 2000);
+        setTimeout(() => {
+          setIsBlinking(false);
+          scheduleBlink();
+        }, 120);
+      }, delay);
+    };
 
-    return () => clearInterval(blinkInterval);
+    const timeout = scheduleBlink();
+    return () => clearTimeout(timeout);
+  }, []);
+
+  // Double blink occasionally
+  useEffect(() => {
+    const doubleBlinkInterval = setInterval(() => {
+      if (Math.random() > 0.85) {
+        setIsBlinking(true);
+        setTimeout(() => {
+          setIsBlinking(false);
+          setTimeout(() => {
+            setIsBlinking(true);
+            setTimeout(() => setIsBlinking(false), 100);
+          }, 150);
+        }, 100);
+      }
+    }, 5000);
+
+    return () => clearInterval(doubleBlinkInterval);
   }, []);
 
   return (
     <div className="w-full h-64 md:h-80 lg:h-96 pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 4], fov: 50 }}>
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[5, 5, 5]} intensity={1} />
-        <directionalLight position={[-5, -5, 5]} intensity={0.3} />
-        <pointLight position={[0, 0, 3]} intensity={0.5} color="#f472b6" />
+      <Canvas camera={{ position: [0, 0, 3.5], fov: 45 }}>
+        <ambientLight intensity={0.8} />
+        <directionalLight position={[5, 5, 5]} intensity={1.2} />
+        <directionalLight position={[-3, 3, 2]} intensity={0.4} />
+        <pointLight position={[0, 0, 2]} intensity={0.3} color="#67e8f9" />
         <Robot 
           mousePosition={mousePosition} 
           isHoveringButton={isHoveringButton}
