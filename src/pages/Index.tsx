@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Search, Building2, MapPin, Languages, AlertCircle, Sparkles, ArrowRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
-import { CursorFollower } from '@/components/ui/CursorFollower';
+import { RobotCompanion } from '@/components/ui/RobotCompanion';
 
 const features = [
   {
@@ -28,7 +28,7 @@ const features = [
 export default function Index() {
   return (
     <Layout>
-      <CursorFollower />
+      <RobotCompanion />
       {/* Hero Section with Modern Design */}
       <section className="relative overflow-hidden min-h-[85vh] flex items-center">
         {/* Animated gradient background */}
