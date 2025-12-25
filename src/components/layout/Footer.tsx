@@ -34,11 +34,11 @@ export function Footer() {
             <Link to="/about" className="text-muted-foreground hover:text-primary transition-colors font-medium">About</Link>
           </div>
 
-          {/* Made with love */}
+          {/* Made by */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span>Made with</span>
+            <span>Made by</span>
             <Heart className="h-4 w-4 text-accent fill-accent animate-pulse-soft" />
-            <span>for Tamil Nadu students</span>
+            <span className="font-medium text-foreground/80">Sanjay Kumar, Jeyaguru & Karthi</span>
           </div>
 
           {/* Copyright */}
