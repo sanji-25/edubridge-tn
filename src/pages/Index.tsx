@@ -28,7 +28,6 @@ const features = [
 export default function Index() {
   return (
     <Layout>
-      <RobotCompanion />
       {/* Hero Section with Modern Design */}
       <section className="relative overflow-hidden min-h-[85vh] flex items-center">
         {/* Animated gradient background */}
@@ -51,62 +50,70 @@ export default function Index() {
         </div>
         
         <div className="container-page relative z-10">
-          <div className="flex flex-col items-center text-center py-12 md:py-16">
-            {/* Floating badge with animation */}
-            <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-strong mb-8 animate-fade-in hover-lift cursor-default">
-              <div className="relative">
-                <Sparkles className="h-4 w-4 text-accent" />
-                <div className="absolute inset-0 bg-accent/50 blur-md" />
-              </div>
-              <span className="text-sm font-semibold text-foreground">கற்றல் அறக்கட்டளைகள் | Learning Foundations</span>
-            </div>
-            
-            {/* Main Heading with Enhanced Gradient */}
-            <h1 className="font-display text-5xl md:text-7xl lg:text-8xl font-extrabold mb-6 animate-slide-up text-balance max-w-4xl leading-[1.1]">
-              <span className="gradient-text animate-gradient">Tamil Nadu</span>
-              <br />
-              <span className="text-foreground">Learning Foundations</span>
-            </h1>
-            
-            {/* Subtitle with better typography */}
-            <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground mb-12 max-w-2xl animate-slide-up text-balance font-medium leading-relaxed" style={{ animationDelay: '0.1s' }}>
-              Discover NGOs, trusts, and foundations that provide{' '}
-              <span className="text-primary font-semibold">scholarships</span>,{' '}
-              <span className="text-primary font-semibold">coaching</span>,{' '}
-              <span className="text-primary font-semibold">hostels</span>, and{' '}
-              <span className="text-primary font-semibold">mentoring</span> for government school students.
-            </p>
-
-            {/* CTA Buttons with Modern Styling */}
-            <div className="flex flex-col sm:flex-row gap-4 animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              <Button asChild size="xl" className="group gradient-hero glow-primary border-0 text-primary-foreground font-semibold btn-modern">
-                <Link to="/foundations" className="gap-3">
-                  <Search className="h-5 w-5" />
-                  Find Foundations
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="xl" className="glass-strong hover:bg-card/90 font-semibold group">
-                <Link to="/register" className="gap-3">
-                  <Building2 className="h-5 w-5" />
-                  Register Your Foundation
-                </Link>
-              </Button>
-            </div>
-
-            {/* Stats or social proof */}
-            <div className="flex flex-wrap justify-center gap-8 mt-16 animate-fade-in" style={{ animationDelay: '0.4s' }}>
-              {[
-                { value: '38', label: 'Districts Covered' },
-                { value: '100+', label: 'Foundations Listed' },
-                { value: 'Free', label: 'Always Free' },
-              ].map((stat, index) => (
-                <div key={stat.label} className="text-center">
-                  <p className="text-3xl md:text-4xl font-display font-bold gradient-text">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16 py-12 md:py-16">
+            {/* Text Content */}
+            <div className="flex-1 text-center lg:text-left">
+              {/* Floating badge with animation */}
+              <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-strong mb-8 animate-fade-in hover-lift cursor-default">
+                <div className="relative">
+                  <Sparkles className="h-4 w-4 text-accent" />
+                  <div className="absolute inset-0 bg-accent/50 blur-md" />
                 </div>
-              ))}
+                <span className="text-sm font-semibold text-foreground">கற்றல் அறக்கட்டளைகள் | Learning Foundations</span>
+              </div>
+              
+              {/* Main Heading with Enhanced Gradient */}
+              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 animate-slide-up text-balance leading-[1.1]">
+                <span className="gradient-text animate-gradient">Tamil Nadu</span>
+                <br />
+                <span className="text-foreground">Learning Foundations</span>
+              </h1>
+              
+              {/* Subtitle with better typography */}
+              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-xl animate-slide-up text-balance font-medium leading-relaxed" style={{ animationDelay: '0.1s' }}>
+                Discover NGOs, trusts, and foundations that provide{' '}
+                <span className="text-primary font-semibold">scholarships</span>,{' '}
+                <span className="text-primary font-semibold">coaching</span>,{' '}
+                <span className="text-primary font-semibold">hostels</span>, and{' '}
+                <span className="text-primary font-semibold">mentoring</span> for government school students.
+              </p>
+
+              {/* CTA Buttons with Modern Styling */}
+              <div className="flex flex-col sm:flex-row gap-4 animate-slide-up justify-center lg:justify-start" style={{ animationDelay: '0.2s' }}>
+                <Button asChild size="xl" className="group gradient-hero glow-primary border-0 text-primary-foreground font-semibold btn-modern">
+                  <Link to="/foundations" className="gap-3">
+                    <Search className="h-5 w-5" />
+                    Find Foundations
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="xl" className="glass-strong hover:bg-card/90 font-semibold group">
+                  <Link to="/register" className="gap-3">
+                    <Building2 className="h-5 w-5" />
+                    Register Your Foundation
+                  </Link>
+                </Button>
+              </div>
             </div>
+
+            {/* Robot Companion in Hero */}
+            <div className="flex-1 flex justify-center items-center animate-fade-in" style={{ animationDelay: '0.3s' }}>
+              <RobotCompanion />
+            </div>
+          </div>
+
+          {/* Stats or social proof */}
+          <div className="flex flex-wrap justify-center gap-8 pb-12 animate-fade-in" style={{ animationDelay: '0.4s' }}>
+            {[
+              { value: '38', label: 'Districts Covered' },
+              { value: '100+', label: 'Foundations Listed' },
+              { value: 'Free', label: 'Always Free' },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="text-3xl md:text-4xl font-display font-bold gradient-text">{stat.value}</p>
+                <p className="text-sm text-muted-foreground font-medium">{stat.label}</p>
+              </div>
+            ))}
           </div>
         </div>
 
