@@ -1,315 +1,24 @@
-import { useRef, useEffect, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Float } from '@react-three/drei';
-import * as THREE from 'three';
+import { useEffect, useState, useRef } from 'react';
 
 interface MousePosition {
   x: number;
   y: number;
 }
 
-interface RobotProps {
-  mousePosition: MousePosition;
-  isHoveringButton: boolean;
-  isBlinking: boolean;
-}
-
-function Robot({ mousePosition, isHoveringButton, isBlinking }: RobotProps) {
-  const leftEyeRef = useRef<THREE.Mesh>(null);
-  const rightEyeRef = useRef<THREE.Mesh>(null);
-  const headRef = useRef<THREE.Group>(null);
-  const bodyRef = useRef<THREE.Group>(null);
-  const smileRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state) => {
-    if (!headRef.current) return;
-
-    // Calculate target position for eyes based on mouse
-    const targetX = mousePosition.x * 0.08;
-    const targetY = mousePosition.y * 0.05;
-
-    // Move eyes to follow cursor
-    if (leftEyeRef.current) {
-      leftEyeRef.current.position.x = THREE.MathUtils.lerp(
-        leftEyeRef.current.position.x,
-        -0.28 + targetX,
-        0.08
-      );
-      leftEyeRef.current.position.y = THREE.MathUtils.lerp(
-        leftEyeRef.current.position.y,
-        0.05 + targetY,
-        0.08
-      );
-    }
-    if (rightEyeRef.current) {
-      rightEyeRef.current.position.x = THREE.MathUtils.lerp(
-        rightEyeRef.current.position.x,
-        0.28 + targetX,
-        0.08
-      );
-      rightEyeRef.current.position.y = THREE.MathUtils.lerp(
-        rightEyeRef.current.position.y,
-        0.05 + targetY,
-        0.08
-      );
-    }
-
-    // Subtle head tilt following cursor
-    headRef.current.rotation.y = THREE.MathUtils.lerp(
-      headRef.current.rotation.y,
-      mousePosition.x * 0.15,
-      0.04
-    );
-    headRef.current.rotation.x = THREE.MathUtils.lerp(
-      headRef.current.rotation.x,
-      -mousePosition.y * 0.08,
-      0.04
-    );
-    headRef.current.rotation.z = THREE.MathUtils.lerp(
-      headRef.current.rotation.z,
-      mousePosition.x * 0.05,
-      0.04
-    );
-
-    // Body follows head slightly
-    if (bodyRef.current) {
-      bodyRef.current.rotation.y = THREE.MathUtils.lerp(
-        bodyRef.current.rotation.y,
-        mousePosition.x * 0.08,
-        0.03
-      );
-    }
-
-    // Eye blink - scale Y
-    const blinkScale = isBlinking ? 0.1 : 1;
-    if (leftEyeRef.current) {
-      leftEyeRef.current.scale.y = THREE.MathUtils.lerp(
-        leftEyeRef.current.scale.y,
-        blinkScale,
-        0.4
-      );
-    }
-    if (rightEyeRef.current) {
-      rightEyeRef.current.scale.y = THREE.MathUtils.lerp(
-        rightEyeRef.current.scale.y,
-        blinkScale,
-        0.4
-      );
-    }
-
-    // Smile gets bigger when hovering buttons
-    if (smileRef.current) {
-      const smileScale = isHoveringButton ? 1.3 : 1;
-      smileRef.current.scale.x = THREE.MathUtils.lerp(
-        smileRef.current.scale.x,
-        smileScale,
-        0.1
-      );
-      smileRef.current.scale.y = THREE.MathUtils.lerp(
-        smileRef.current.scale.y,
-        smileScale,
-        0.1
-      );
-    }
-  });
-
-  return (
-    <Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.4}>
-      <group position={[0, 0, 0]}>
-        {/* Shadow */}
-        <mesh position={[0, -1.6, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 0.5, 1]}>
-          <circleGeometry args={[0.5, 32]} />
-          <meshBasicMaterial color="#1a1a2e" transparent opacity={0.3} />
-        </mesh>
-
-        {/* Body Group */}
-        <group ref={bodyRef} position={[0, -0.9, 0]}>
-          {/* Main Body - egg/oval shape */}
-          <mesh>
-            <sphereGeometry args={[0.55, 32, 32]} />
-            <meshStandardMaterial 
-              color="#f0f4f8" 
-              metalness={0.1} 
-              roughness={0.3}
-            />
-          </mesh>
-          
-          {/* Body top connection */}
-          <mesh position={[0, 0.45, 0]}>
-            <cylinderGeometry args={[0.18, 0.25, 0.2, 16]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
-          </mesh>
-
-          {/* Body highlight/shine */}
-          <mesh position={[-0.2, 0.15, 0.4]}>
-            <sphereGeometry args={[0.08, 16, 16]} />
-            <meshStandardMaterial color="#ffffff" transparent opacity={0.6} />
-          </mesh>
-
-          {/* Cyan belt/accent line */}
-          <mesh position={[0, -0.15, 0.48]}>
-            <boxGeometry args={[0.5, 0.04, 0.08]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
-            />
-          </mesh>
-          <mesh position={[-0.22, -0.15, 0.44]}>
-            <boxGeometry args={[0.08, 0.04, 0.12]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
-            />
-          </mesh>
-          <mesh position={[0.22, -0.15, 0.44]}>
-            <boxGeometry args={[0.08, 0.04, 0.12]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 0.8 : 0.4} 
-            />
-          </mesh>
-
-          {/* Left Arm */}
-          <group position={[-0.55, 0.05, 0]}>
-            <mesh>
-              <sphereGeometry args={[0.18, 16, 16]} />
-              <meshStandardMaterial color="#f0f4f8" metalness={0.1} roughness={0.3} />
-            </mesh>
-          </group>
-
-          {/* Right Arm */}
-          <group position={[0.55, 0.05, 0]}>
-            <mesh>
-              <sphereGeometry args={[0.18, 16, 16]} />
-              <meshStandardMaterial color="#f0f4f8" metalness={0.1} roughness={0.3} />
-            </mesh>
-          </group>
-        </group>
-
-        {/* Head Group */}
-        <group ref={headRef} position={[0, 0.35, 0]}>
-          {/* Head - rounded pill shape */}
-          <mesh>
-            <capsuleGeometry args={[0.5, 0.4, 16, 32]} />
-            <meshStandardMaterial 
-              color="#f0f4f8" 
-              metalness={0.15} 
-              roughness={0.25}
-            />
-          </mesh>
-          
-          {/* Head outline/border */}
-          <mesh>
-            <capsuleGeometry args={[0.52, 0.42, 16, 32]} />
-            <meshStandardMaterial 
-              color="#334155" 
-              metalness={0.3} 
-              roughness={0.4}
-              transparent
-              opacity={0.15}
-            />
-          </mesh>
-
-          {/* Head highlight */}
-          <mesh position={[-0.25, 0.35, 0.35]}>
-            <sphereGeometry args={[0.12, 16, 16]} />
-            <meshStandardMaterial color="#ffffff" transparent opacity={0.5} />
-          </mesh>
-
-          {/* Visor/Face screen - dark rounded rectangle */}
-          <mesh position={[0, 0.05, 0.42]}>
-            <capsuleGeometry args={[0.28, 0.55, 8, 16]} />
-            <meshStandardMaterial 
-              color="#1e3a5f" 
-              metalness={0.5} 
-              roughness={0.1}
-            />
-          </mesh>
-
-          {/* Visor inner glow */}
-          <mesh position={[0, 0.05, 0.43]}>
-            <capsuleGeometry args={[0.26, 0.5, 8, 16]} />
-            <meshStandardMaterial 
-              color="#0f2847" 
-              metalness={0.6} 
-              roughness={0.05}
-            />
-          </mesh>
-
-          {/* Left Eye - half circle/cute style */}
-          <mesh ref={leftEyeRef} position={[-0.28, 0.05, 0.52]}>
-            <sphereGeometry args={[0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 1 : 0.6}
-            />
-          </mesh>
-
-          {/* Right Eye - half circle/cute style */}
-          <mesh ref={rightEyeRef} position={[0.28, 0.05, 0.52]}>
-            <sphereGeometry args={[0.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 1 : 0.6}
-            />
-          </mesh>
-
-          {/* Smile */}
-          <mesh ref={smileRef} position={[0, -0.12, 0.52]} rotation={[0, 0, Math.PI]}>
-            <torusGeometry args={[0.12, 0.025, 8, 16, Math.PI]} />
-            <meshStandardMaterial 
-              color="#67e8f9" 
-              emissive="#67e8f9" 
-              emissiveIntensity={isHoveringButton ? 1.2 : 0.5}
-            />
-          </mesh>
-
-          {/* Left Ear */}
-          <mesh position={[-0.58, 0.1, 0]}>
-            <capsuleGeometry args={[0.12, 0.15, 8, 16]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
-          </mesh>
-
-          {/* Right Ear */}
-          <mesh position={[0.58, 0.1, 0]}>
-            <capsuleGeometry args={[0.12, 0.15, 8, 16]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.3} />
-          </mesh>
-
-          {/* Antenna base */}
-          <mesh position={[0, 0.72, 0]}>
-            <cylinderGeometry args={[0.06, 0.08, 0.12, 8]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.3} roughness={0.3} />
-          </mesh>
-
-          {/* Antenna ball */}
-          <mesh position={[0, 0.85, 0]}>
-            <sphereGeometry args={[0.08, 16, 16]} />
-            <meshStandardMaterial 
-              color={isHoveringButton ? "#f472b6" : "#67e8f9"} 
-              emissive={isHoveringButton ? "#f472b6" : "#67e8f9"} 
-              emissiveIntensity={isHoveringButton ? 1.5 : 0.8}
-            />
-          </mesh>
-        </group>
-      </group>
-    </Float>
-  );
-}
-
 export function RobotCompanion() {
   const [mousePosition, setMousePosition] = useState<MousePosition>({ x: 0, y: 0 });
-  const [isHoveringButton, setIsHoveringButton] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
+  const [isWaving, setIsWaving] = useState(false);
+  const [isClicked, setIsClicked] = useState(false);
+  const [isHoveringButton, setIsHoveringButton] = useState(false);
+  const robotRef = useRef<HTMLDivElement>(null);
+
+  // Eye tracking based on cursor position
+  const eyeOffsetX = mousePosition.x * 4;
+  const eyeOffsetY = mousePosition.y * 3;
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      // Normalize mouse position to -1 to 1 range
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       const y = -(e.clientY / window.innerHeight) * 2 + 1;
       setMousePosition({ x, y });
@@ -330,16 +39,16 @@ export function RobotCompanion() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // Random blinking with varying intervals
+  // Random blinking
   useEffect(() => {
     const scheduleBlink = () => {
-      const delay = 1500 + Math.random() * 3000; // 1.5s to 4.5s
+      const delay = 2000 + Math.random() * 3000;
       return setTimeout(() => {
         setIsBlinking(true);
         setTimeout(() => {
           setIsBlinking(false);
           scheduleBlink();
-        }, 120);
+        }, 150);
       }, delay);
     };
 
@@ -347,37 +56,255 @@ export function RobotCompanion() {
     return () => clearTimeout(timeout);
   }, []);
 
-  // Double blink occasionally
+  // Idle waving animation
   useEffect(() => {
-    const doubleBlinkInterval = setInterval(() => {
-      if (Math.random() > 0.85) {
-        setIsBlinking(true);
-        setTimeout(() => {
-          setIsBlinking(false);
-          setTimeout(() => {
-            setIsBlinking(true);
-            setTimeout(() => setIsBlinking(false), 100);
-          }, 150);
-        }, 100);
+    const waveInterval = setInterval(() => {
+      if (Math.random() > 0.7) {
+        setIsWaving(true);
+        setTimeout(() => setIsWaving(false), 1200);
       }
     }, 5000);
 
-    return () => clearInterval(doubleBlinkInterval);
+    return () => clearInterval(waveInterval);
   }, []);
 
+  // Click handler for bounce reaction
+  const handleClick = () => {
+    setIsClicked(true);
+    setTimeout(() => setIsClicked(false), 400);
+  };
+
   return (
-    <div className="w-full h-64 md:h-80 lg:h-96 pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 3.5], fov: 45 }}>
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[5, 5, 5]} intensity={1.2} />
-        <directionalLight position={[-3, 3, 2]} intensity={0.4} />
-        <pointLight position={[0, 0, 2]} intensity={0.3} color="#67e8f9" />
-        <Robot 
-          mousePosition={mousePosition} 
-          isHoveringButton={isHoveringButton}
-          isBlinking={isBlinking}
-        />
-      </Canvas>
+    <div 
+      ref={robotRef}
+      className="w-full h-64 md:h-80 lg:h-96 flex items-center justify-center cursor-pointer select-none"
+      onClick={handleClick}
+    >
+      <svg
+        viewBox="0 0 200 280"
+        className={`w-48 h-64 md:w-56 md:h-72 lg:w-64 lg:h-80 transition-transform duration-300 ${
+          isClicked ? 'scale-110' : 'scale-100'
+        }`}
+        style={{
+          animation: 'float 3s ease-in-out infinite',
+          filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.1))',
+        }}
+      >
+        <defs>
+          <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#f8fafc" />
+            <stop offset="100%" stopColor="#e2e8f0" />
+          </linearGradient>
+          <linearGradient id="visorGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="100%" stopColor="#1e293b" />
+          </linearGradient>
+          <linearGradient id="headGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="50%" stopColor="#f1f5f9" />
+            <stop offset="100%" stopColor="#e2e8f0" />
+          </linearGradient>
+        </defs>
+
+        {/* Shadow */}
+        <ellipse cx="100" cy="268" rx="35" ry="8" fill="#94a3b8" opacity="0.3" />
+
+        {/* Body */}
+        <g>
+          {/* Main body */}
+          <ellipse 
+            cx="100" 
+            cy="200" 
+            rx="50" 
+            ry="55" 
+            fill="url(#bodyGradient)" 
+            stroke="#475569" 
+            strokeWidth="2"
+          />
+          
+          {/* Body shine */}
+          <ellipse cx="78" cy="175" rx="12" ry="18" fill="white" opacity="0.4" />
+          
+          {/* Cyan belt accent */}
+          <path 
+            d="M 60 215 L 75 218 L 85 215 L 95 218 L 105 215 L 115 218 L 125 215 L 140 218" 
+            fill="none" 
+            stroke="#67e8f9" 
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            style={{
+              filter: isHoveringButton ? 'drop-shadow(0 0 6px #67e8f9)' : 'none',
+            }}
+          />
+
+          {/* Left arm */}
+          <ellipse 
+            cx="45" 
+            cy="195" 
+            rx="18" 
+            ry="22" 
+            fill="url(#bodyGradient)" 
+            stroke="#475569" 
+            strokeWidth="2"
+            style={{
+              transformOrigin: '55px 180px',
+              transform: isWaving ? 'rotate(-30deg)' : 'rotate(0deg)',
+              transition: 'transform 0.3s ease-in-out',
+            }}
+          />
+
+          {/* Right arm - waves */}
+          <ellipse 
+            cx="155" 
+            cy="195" 
+            rx="18" 
+            ry="22" 
+            fill="url(#bodyGradient)" 
+            stroke="#475569" 
+            strokeWidth="2"
+            className={isWaving ? 'animate-wave' : ''}
+            style={{
+              transformOrigin: '145px 180px',
+            }}
+          />
+        </g>
+
+        {/* Neck */}
+        <ellipse cx="100" cy="138" rx="12" ry="8" fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" />
+
+        {/* Head */}
+        <g>
+          {/* Main head shape */}
+          <rect 
+            x="35" 
+            y="45" 
+            width="130" 
+            height="90" 
+            rx="45" 
+            ry="45" 
+            fill="url(#headGradient)" 
+            stroke="#475569" 
+            strokeWidth="2"
+          />
+          
+          {/* Head shine */}
+          <ellipse cx="60" cy="60" rx="15" ry="12" fill="white" opacity="0.5" />
+
+          {/* Left ear */}
+          <rect 
+            x="25" 
+            y="75" 
+            width="15" 
+            height="30" 
+            rx="7" 
+            fill="#e2e8f0" 
+            stroke="#475569" 
+            strokeWidth="2"
+          />
+
+          {/* Right ear */}
+          <rect 
+            x="160" 
+            y="75" 
+            width="15" 
+            height="30" 
+            rx="7" 
+            fill="#e2e8f0" 
+            stroke="#475569" 
+            strokeWidth="2"
+          />
+
+          {/* Antenna base */}
+          <rect x="93" y="30" width="14" height="18" rx="5" fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" />
+          
+          {/* Antenna ball */}
+          <circle 
+            cx="100" 
+            cy="22" 
+            r="10" 
+            fill={isHoveringButton ? "#f472b6" : "#e2e8f0"} 
+            stroke="#475569" 
+            strokeWidth="1.5"
+            style={{
+              filter: isHoveringButton ? 'drop-shadow(0 0 8px #f472b6)' : 'none',
+              transition: 'all 0.3s ease',
+            }}
+          />
+
+          {/* Visor/Face screen */}
+          <rect 
+            x="50" 
+            y="60" 
+            width="100" 
+            height="55" 
+            rx="25" 
+            fill="url(#visorGradient)"
+          />
+
+          {/* Left eye */}
+          <g style={{ transform: `translate(${eyeOffsetX}px, ${-eyeOffsetY}px)` }}>
+            <ellipse 
+              cx="75" 
+              cy="88" 
+              rx="12" 
+              ry={isBlinking ? 2 : 10} 
+              fill="#67e8f9"
+              style={{
+                filter: 'drop-shadow(0 0 4px #67e8f9)',
+                transition: 'ry 0.1s ease',
+              }}
+            />
+          </g>
+
+          {/* Right eye */}
+          <g style={{ transform: `translate(${eyeOffsetX}px, ${-eyeOffsetY}px)` }}>
+            <ellipse 
+              cx="125" 
+              cy="88" 
+              rx="12" 
+              ry={isBlinking ? 2 : 10} 
+              fill="#67e8f9"
+              style={{
+                filter: 'drop-shadow(0 0 4px #67e8f9)',
+                transition: 'ry 0.1s ease',
+              }}
+            />
+          </g>
+
+          {/* Smile */}
+          <path 
+            d={isHoveringButton || isClicked 
+              ? "M 85 102 Q 100 118 115 102" 
+              : "M 88 100 Q 100 110 112 100"
+            }
+            fill="none" 
+            stroke="#67e8f9" 
+            strokeWidth="3"
+            strokeLinecap="round"
+            style={{
+              filter: 'drop-shadow(0 0 3px #67e8f9)',
+              transition: 'd 0.3s ease',
+            }}
+          />
+        </g>
+
+        <style>{`
+          @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+          }
+          
+          @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-25deg); }
+            75% { transform: rotate(15deg); }
+          }
+          
+          .animate-wave {
+            animation: wave 0.4s ease-in-out 3;
+          }
+        `}</style>
+      </svg>
     </div>
   );
 }
