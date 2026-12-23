@@ -3,6 +3,7 @@ import { Search, Building2, MapPin, Languages, AlertCircle, Sparkles, ArrowRight
 import { Button } from '@/components/ui/button';
 import { Layout } from '@/components/layout/Layout';
 import { RobotCompanion } from '@/components/ui/RobotCompanion';
+import { foundations } from '@/data/foundations';
 
 const features = [
   {
@@ -105,8 +106,8 @@ export default function Index() {
           {/* Stats or social proof */}
           <div className="flex flex-wrap justify-center gap-8 pb-12 animate-fade-in" style={{ animationDelay: '0.4s' }}>
             {[
-              { value: '38', label: 'Districts Covered' },
-              { value: '100+', label: 'Foundations Listed' },
+              { value: String(new Set(foundations.map((f) => f.district)).size), label: 'Districts & Cities' },
+              { value: String(foundations.length), label: 'Foundations Listed' },
               { value: 'Free', label: 'Always Free' },
             ].map((stat) => (
               <div key={stat.label} className="text-center">

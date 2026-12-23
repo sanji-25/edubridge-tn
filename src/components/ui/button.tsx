@@ -15,7 +15,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:-translate-y-0.5",
         ghost: "hover:bg-secondary hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl hover:shadow-2xl text-base px-8 py-6 hover:-translate-y-1.5",
+        hero: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl hover:shadow-2xl hover:-translate-y-1.5",
         accent: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-md hover:shadow-lg hover:-translate-y-1",
         success: "bg-success text-success-foreground hover:bg-success/90 shadow-md hover:-translate-y-0.5",
         glass: "bg-card/70 backdrop-blur-xl border border-white/20 text-foreground hover:bg-card/90 hover:border-primary/30 hover:-translate-y-0.5",

@@ -11,7 +11,7 @@ export function RobotCompanion() {
   const [isWaving, setIsWaving] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
   const [isHoveringButton, setIsHoveringButton] = useState(false);
-  const robotRef = useRef<HTMLDivElement>(null);
+  const clickTimeoutRef = useRef<number | null>(null);
 
   // Eye tracking based on cursor position
   const eyeOffsetX = mousePosition.x * 4;
@@ -24,14 +24,19 @@ export function RobotCompanion() {
       setMousePosition({ x, y });
 
       // Check if hovering over interactive element
-      const target = e.target as HTMLElement;
-      const isInteractive = 
+      const target = e.target;
+      if (!(target instanceof Element)) {
+        setIsHoveringButton(false);
+        return;
+      }
+
+      const isInteractive =
         target.tagName === 'BUTTON' ||
         target.tagName === 'A' ||
         !!target.closest('button') ||
         !!target.closest('a') ||
         window.getComputedStyle(target).cursor === 'pointer';
-      
+
       setIsHoveringButton(isInteractive);
     };
 
@@ -39,46 +44,83 @@ export function RobotCompanion() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // Random blinking
+  // Random blinking with proper unmount cleanup for both outer and inner timers
   useEffect(() => {
+    let cancelled = false;
+    let blinkTimeout: number | undefined;
+    let unblinkTimeout: number | undefined;
+
     const scheduleBlink = () => {
+      if (cancelled) return;
       const delay = 2000 + Math.random() * 3000;
-      return setTimeout(() => {
+      blinkTimeout = window.setTimeout(() => {
+        if (cancelled) return;
         setIsBlinking(true);
-        setTimeout(() => {
+        unblinkTimeout = window.setTimeout(() => {
+          if (cancelled) return;
           setIsBlinking(false);
           scheduleBlink();
         }, 150);
       }, delay);
     };
 
-    const timeout = scheduleBlink();
-    return () => clearTimeout(timeout);
+    scheduleBlink();
+    return () => {
+      cancelled = true;
+      if (blinkTimeout !== undefined) window.clearTimeout(blinkTimeout);
+      if (unblinkTimeout !== undefined) window.clearTimeout(unblinkTimeout);
+    };
   }, []);
 
-  // Idle waving animation
+  // Idle waving animation with proper unmount cleanup
   useEffect(() => {
-    const waveInterval = setInterval(() => {
+    let waveTimeout: number | undefined;
+    const waveInterval = window.setInterval(() => {
       if (Math.random() > 0.7) {
         setIsWaving(true);
-        setTimeout(() => setIsWaving(false), 1200);
+        if (waveTimeout !== undefined) window.clearTimeout(waveTimeout);
+        waveTimeout = window.setTimeout(() => setIsWaving(false), 1200);
       }
     }, 5000);
 
-    return () => clearInterval(waveInterval);
+    return () => {
+      window.clearInterval(waveInterval);
+      if (waveTimeout !== undefined) window.clearTimeout(waveTimeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (clickTimeoutRef.current !== null) {
+        window.clearTimeout(clickTimeoutRef.current);
+      }
+    };
   }, []);
 
   // Click handler for bounce reaction
   const handleClick = () => {
     setIsClicked(true);
-    setTimeout(() => setIsClicked(false), 400);
+    if (clickTimeoutRef.current !== null) {
+      window.clearTimeout(clickTimeoutRef.current);
+    }
+    clickTimeoutRef.current = window.setTimeout(() => setIsClicked(false), 400);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleClick();
+    }
   };
 
   return (
-    <div 
-      ref={robotRef}
-      className="w-full h-64 md:h-80 lg:h-96 flex items-center justify-center cursor-pointer select-none"
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="Interactive robot companion"
+      className="w-full h-64 md:h-80 lg:h-96 flex items-center justify-center cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
       onClick={handleClick}
+      onKeyDown={handleKeyDown}
     >
       <svg
         viewBox="0 0 200 280"
@@ -86,7 +128,7 @@ export function RobotCompanion() {
           isClicked ? 'scale-110' : 'scale-100'
         }`}
         style={{
-          animation: 'float 3s ease-in-out infinite',
+          animation: 'robot-float 3s ease-in-out infinite',
           filter: 'drop-shadow(0 10px 20px rgba(0,0,0,0.1))',
         }}
       >
@@ -162,7 +204,7 @@ export function RobotCompanion() {
             fill="url(#bodyGradient)" 
             stroke="#475569" 
             strokeWidth="2"
-            className={isWaving ? 'animate-wave' : ''}
+            className={isWaving ? 'animate-robot-wave' : ''}
             style={{
               transformOrigin: '145px 180px',
             }}
@@ -289,19 +331,19 @@ export function RobotCompanion() {
         </g>
 
         <style>{`
-          @keyframes float {
+          @keyframes robot-float {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
           }
           
-          @keyframes wave {
+          @keyframes robot-wave {
             0%, 100% { transform: rotate(0deg); }
             25% { transform: rotate(-25deg); }
             75% { transform: rotate(15deg); }
           }
           
-          .animate-wave {
-            animation: wave 0.4s ease-in-out 3;
+          .animate-robot-wave {
+            animation: robot-wave 0.4s ease-in-out 3;
           }
         `}</style>
       </svg>

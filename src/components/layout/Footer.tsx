@@ -1,4 +1,4 @@
-import { Heart, AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function Footer() {

@@ -5,10 +5,10 @@ import type { SupportType } from '@/data/foundations';
 interface FilterSectionProps {
   selectedDistrict: string;
   selectedClass: string;
-  selectedSupport: string;
+  selectedSupport: SupportType | 'all';
   onDistrictChange: (value: string) => void;
   onClassChange: (value: string) => void;
-  onSupportChange: (value: string) => void;
+  onSupportChange: (value: SupportType | 'all') => void;
 }
 
 export function FilterSection({
@@ -25,9 +25,9 @@ export function FilterSection({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* District Filter */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-muted-foreground">District</label>
+          <label htmlFor="district-filter" className="text-sm font-medium text-muted-foreground">District</label>
           <Select value={selectedDistrict} onValueChange={onDistrictChange}>
-            <SelectTrigger className="bg-background">
+            <SelectTrigger id="district-filter" className="bg-background">
               <SelectValue placeholder="All Districts" />
             </SelectTrigger>
             <SelectContent className="bg-popover">
@@ -43,9 +43,9 @@ export function FilterSection({
 
         {/* Class Filter */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-muted-foreground">Class</label>
+          <label htmlFor="class-filter" className="text-sm font-medium text-muted-foreground">Class</label>
           <Select value={selectedClass} onValueChange={onClassChange}>
-            <SelectTrigger className="bg-background">
+            <SelectTrigger id="class-filter" className="bg-background">
               <SelectValue placeholder="All Classes" />
             </SelectTrigger>
             <SelectContent className="bg-popover">
@@ -61,9 +61,16 @@ export function FilterSection({
 
         {/* Support Type Filter */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-muted-foreground">Support Type</label>
-          <Select value={selectedSupport} onValueChange={onSupportChange}>
-            <SelectTrigger className="bg-background">
+          <label htmlFor="support-filter" className="text-sm font-medium text-muted-foreground">Support Type</label>
+          <Select
+            value={selectedSupport}
+            onValueChange={(value) => {
+              if (value === 'all' || supportTypes.includes(value as SupportType)) {
+                onSupportChange(value as SupportType | 'all');
+              }
+            }}
+          >
+            <SelectTrigger id="support-filter" className="bg-background">
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent className="bg-popover">

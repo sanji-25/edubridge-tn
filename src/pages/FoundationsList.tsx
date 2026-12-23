@@ -1,24 +1,46 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Layout } from '@/components/layout/Layout';
 import { FilterSection } from '@/components/foundations/FilterSection';
 import { FoundationCard } from '@/components/foundations/FoundationCard';
-import { foundations } from '@/data/foundations';
-import { Search, Sparkles } from 'lucide-react';
+import { foundations, type SupportType } from '@/data/foundations';
+import { getSavedFoundationIds } from '@/lib/savedFoundations';
+import { Button } from '@/components/ui/button';
+import { Bookmark, RotateCcw, Search, Sparkles } from 'lucide-react';
 
 export default function FoundationsList() {
   const [selectedDistrict, setSelectedDistrict] = useState('all');
   const [selectedClass, setSelectedClass] = useState('all');
-  const [selectedSupport, setSelectedSupport] = useState('all');
+  const [selectedSupport, setSelectedSupport] = useState<SupportType | 'all'>('all');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setSavedIds(getSavedFoundationIds());
+  }, []);
+
+  const hasActiveFilters =
+    selectedDistrict !== 'all' ||
+    selectedClass !== 'all' ||
+    selectedSupport !== 'all' ||
+    showSavedOnly;
+
+  const resetFilters = () => {
+    setSelectedDistrict('all');
+    setSelectedClass('all');
+    setSelectedSupport('all');
+    setShowSavedOnly(false);
+  };
 
   const filteredFoundations = useMemo(() => {
     return foundations.filter((foundation) => {
       const matchesDistrict = selectedDistrict === 'all' || foundation.district === selectedDistrict;
-      const matchesClass = selectedClass === 'all' || foundation.classesSupported.includes(parseInt(selectedClass));
-      const matchesSupport = selectedSupport === 'all' || foundation.supportTypes.includes(selectedSupport as any);
-      
-      return matchesDistrict && matchesClass && matchesSupport;
+      const matchesClass = selectedClass === 'all' || foundation.classesSupported.includes(parseInt(selectedClass, 10));
+      const matchesSupport = selectedSupport === 'all' || foundation.supportTypes.includes(selectedSupport);
+      const matchesSaved = !showSavedOnly || savedIds.includes(foundation.id);
+
+      return matchesDistrict && matchesClass && matchesSupport && matchesSaved;
     });
-  }, [selectedDistrict, selectedClass, selectedSupport]);
+  }, [selectedDistrict, selectedClass, selectedSupport, showSavedOnly, savedIds]);
 
   return (
     <Layout>
@@ -59,13 +81,33 @@ export default function FoundationsList() {
           />
         </div>
 
-        {/* Results Count */}
-        <div className="flex items-center justify-between mb-6 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+        {/* Results Count & Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 animate-fade-in" style={{ animationDelay: '0.2s' }}>
           <div className="flex items-center gap-3">
             <div className="h-2.5 w-2.5 rounded-full bg-primary animate-glow-pulse" />
             <p className="text-sm text-muted-foreground font-medium">
-              Showing <span className="font-bold gradient-text text-base">{filteredFoundations.length}</span> foundations
+              Showing <span className="font-bold gradient-text text-base">{filteredFoundations.length}</span>{' '}
+              {filteredFoundations.length === 1 ? 'foundation' : 'foundations'}
             </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {savedIds.length > 0 && (
+              <Button
+                variant={showSavedOnly ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setShowSavedOnly((prev) => !prev)}
+                className="gap-2"
+              >
+                <Bookmark className={showSavedOnly ? 'h-4 w-4 fill-current' : 'h-4 w-4'} />
+                Saved ({savedIds.length})
+              </Button>
+            )}
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters} className="gap-1.5">
+                <RotateCcw className="h-3.5 w-3.5" />
+                Clear filters
+              </Button>
+            )}
           </div>
         </div>
 
@@ -73,7 +115,11 @@ export default function FoundationsList() {
         {filteredFoundations.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-container">
             {filteredFoundations.map((foundation) => (
-              <FoundationCard key={foundation.id} foundation={foundation} />
+              <FoundationCard
+                key={foundation.id}
+                foundation={foundation}
+                isSaved={savedIds.includes(foundation.id)}
+              />
             ))}
           </div>
         ) : (
@@ -82,9 +128,15 @@ export default function FoundationsList() {
               <Search className="h-12 w-12 text-primary" />
             </div>
             <h3 className="font-display text-2xl font-bold gradient-text mb-3">No foundations found</h3>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-muted-foreground text-lg mb-6">
               Try adjusting your filters to see more results.
             </p>
+            {hasActiveFilters && (
+              <Button variant="outline" onClick={resetFilters} className="gap-2">
+                <RotateCcw className="h-4 w-4" />
+                Reset all filters
+              </Button>
+            )}
           </div>
         )}
       </div>

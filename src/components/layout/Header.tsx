@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { GraduationCap, Menu, X, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -15,10 +15,17 @@ export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
 
+  const isActiveLink = (href: string) =>
+    href === '/' ? location.pathname === '/' : location.pathname.startsWith(href);
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [location.pathname]);
+
   return (
     <header className="sticky top-0 z-50 glass-strong animate-slide-down">
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-18 py-3">
+        <div className="flex items-center justify-between min-h-[4.5rem] py-3">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative">
@@ -28,28 +35,28 @@ export function Header() {
               </div>
             </div>
             <div className="hidden sm:block">
-              <h1 className="font-display font-bold text-lg gradient-text leading-tight group-hover:opacity-80 transition-opacity duration-300">
+              <span className="block font-display font-bold text-lg gradient-text leading-tight group-hover:opacity-80 transition-opacity duration-300">
                 TN Learning Foundations
-              </h1>
+              </span>
               <p className="text-xs text-muted-foreground font-medium">கற்றல் அறக்கட்டளைகள்</p>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
             {navLinks.map((link, index) => (
               <Link
                 key={link.href}
                 to={link.href}
                 className={cn(
                   "relative px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ease-out-expo",
-                  location.pathname === link.href
+                  isActiveLink(link.href)
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                {location.pathname === link.href && (
+                {isActiveLink(link.href) && (
                   <span className="absolute inset-0 bg-primary/10 rounded-xl animate-scale-in" />
                 )}
                 <span className="relative">{link.label}</span>
@@ -68,6 +75,8 @@ export function Header() {
             variant="ghost"
             size="icon"
             className="md:hidden rounded-xl"
+            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             <div className="relative">
@@ -91,7 +100,7 @@ export function Header() {
                   onClick={() => setIsMenuOpen(false)}
                   className={cn(
                     "px-4 py-4 rounded-xl text-sm font-semibold transition-all duration-300",
-                    location.pathname === link.href
+                    isActiveLink(link.href)
                       ? "bg-primary/10 text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                   )}

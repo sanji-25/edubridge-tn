@@ -9,19 +9,21 @@ import { districts, supportTypes, classOptions } from '@/data/foundations';
 import { CheckCircle2, AlertCircle, Building2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+const initialFormData = {
+  name: '',
+  district: '',
+  supportTypes: [] as string[],
+  classes: [] as number[],
+  eligibility: '',
+  contactPerson: '',
+  phone: '',
+  email: '',
+};
+
 export default function RegisterFoundation() {
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    district: '',
-    supportTypes: [] as string[],
-    classes: [] as number[],
-    eligibility: '',
-    contactPerson: '',
-    phone: '',
-    email: '',
-  });
+  const [formData, setFormData] = useState(initialFormData);
 
   const handleSupportTypeChange = (type: string, checked: boolean) => {
     setFormData((prev) => ({
@@ -43,9 +45,12 @@ export default function RegisterFoundation() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Basic validation
-    if (!formData.name || !formData.district || formData.supportTypes.length === 0 || formData.classes.length === 0) {
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedPhone = formData.phone.trim();
+
+    if (!trimmedName || !formData.district || formData.supportTypes.length === 0 || formData.classes.length === 0) {
       toast({
         title: 'Please fill all required fields',
         description: 'Foundation name, district, support types, and classes are required.',
@@ -54,12 +59,37 @@ export default function RegisterFoundation() {
       return;
     }
 
-    // Simulate submission
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast({
+        title: 'Invalid email address',
+        description: 'Please enter a valid email address.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (trimmedPhone && trimmedPhone.replace(/\D/g, '').length < 7) {
+      toast({
+        title: 'Invalid phone number',
+        description: 'Please enter a valid contact phone number.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setFormData(initialFormData);
     setIsSubmitted(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     toast({
       title: 'Foundation details submitted!',
       description: 'Thank you. Your details will be reviewed and published soon.',
     });
+  };
+
+  const handleReset = () => {
+    setFormData(initialFormData);
+    setIsSubmitted(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (isSubmitted) {
@@ -77,7 +107,7 @@ export default function RegisterFoundation() {
               Your foundation details have been submitted successfully. 
               Our team will review the information and publish it on the platform.
             </p>
-            <Button onClick={() => setIsSubmitted(false)}>
+            <Button onClick={handleReset}>
               Submit Another Foundation
             </Button>
           </div>
@@ -113,13 +143,14 @@ export default function RegisterFoundation() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
             {/* Foundation Name */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
+              <label htmlFor="foundation-name" className="text-sm font-medium text-foreground">
                 Foundation Name <span className="text-destructive">*</span>
               </label>
               <Input
+                id="foundation-name"
                 placeholder="Enter foundation name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -129,11 +160,11 @@ export default function RegisterFoundation() {
 
             {/* District */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
+              <label htmlFor="foundation-district" className="text-sm font-medium text-foreground">
                 District <span className="text-destructive">*</span>
               </label>
               <Select value={formData.district} onValueChange={(value) => setFormData({ ...formData, district: value })}>
-                <SelectTrigger className="bg-card">
+                <SelectTrigger id="foundation-district" className="bg-card">
                   <SelectValue placeholder="Select district" />
                 </SelectTrigger>
                 <SelectContent className="bg-popover">
@@ -148,9 +179,9 @@ export default function RegisterFoundation() {
 
             {/* Support Types */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-foreground">
+              <span className="block text-sm font-medium text-foreground">
                 Support Types Offered <span className="text-destructive">*</span>
-              </label>
+              </span>
               <div className="grid grid-cols-2 gap-3">
                 {supportTypes.map((type) => (
                   <label
@@ -159,7 +190,7 @@ export default function RegisterFoundation() {
                   >
                     <Checkbox
                       checked={formData.supportTypes.includes(type)}
-                      onCheckedChange={(checked) => handleSupportTypeChange(type, checked as boolean)}
+                      onCheckedChange={(checked) => handleSupportTypeChange(type, checked === true)}
                     />
                     <span className="text-sm text-foreground">{type}</span>
                   </label>
@@ -169,9 +200,9 @@ export default function RegisterFoundation() {
 
             {/* Classes Supported */}
             <div className="space-y-3">
-              <label className="text-sm font-medium text-foreground">
+              <span className="block text-sm font-medium text-foreground">
                 Classes Supported <span className="text-destructive">*</span>
-              </label>
+              </span>
               <div className="flex flex-wrap gap-3">
                 {classOptions.map((cls) => (
                   <label
@@ -180,7 +211,7 @@ export default function RegisterFoundation() {
                   >
                     <Checkbox
                       checked={formData.classes.includes(cls)}
-                      onCheckedChange={(checked) => handleClassChange(cls, checked as boolean)}
+                      onCheckedChange={(checked) => handleClassChange(cls, checked === true)}
                     />
                     <span className="text-sm text-foreground">Class {cls}</span>
                   </label>
@@ -190,10 +221,11 @@ export default function RegisterFoundation() {
 
             {/* Eligibility Criteria */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
+              <label htmlFor="foundation-eligibility" className="text-sm font-medium text-foreground">
                 Eligibility Criteria
               </label>
               <Textarea
+                id="foundation-eligibility"
                 placeholder="Describe the eligibility requirements for students..."
                 value={formData.eligibility}
                 onChange={(e) => setFormData({ ...formData, eligibility: e.target.value })}
@@ -203,10 +235,11 @@ export default function RegisterFoundation() {
 
             {/* Contact Person */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
+              <label htmlFor="foundation-contact" className="text-sm font-medium text-foreground">
                 Contact Person Name
               </label>
               <Input
+                id="foundation-contact"
                 placeholder="Name of contact person"
                 value={formData.contactPerson}
                 onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
@@ -217,10 +250,11 @@ export default function RegisterFoundation() {
             {/* Phone & Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
+                <label htmlFor="foundation-phone" className="text-sm font-medium text-foreground">
                   Phone Number
                 </label>
                 <Input
+                  id="foundation-phone"
                   type="tel"
                   placeholder="+91 98765 43210"
                   value={formData.phone}
@@ -229,10 +263,11 @@ export default function RegisterFoundation() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
+                <label htmlFor="foundation-email" className="text-sm font-medium text-foreground">
                   Email Address
                 </label>
                 <Input
+                  id="foundation-email"
                   type="email"
                   placeholder="contact@foundation.org"
                   value={formData.email}

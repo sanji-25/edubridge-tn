@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { MapPin, ChevronRight } from 'lucide-react';
+import { MapPin, ChevronRight, Bookmark } from 'lucide-react';
 import type { Foundation } from '@/data/foundations';
 import { SupportBadge } from './SupportBadge';
 
 interface FoundationCardProps {
   foundation: Foundation;
+  isSaved?: boolean;
 }
 
-export function FoundationCard({ foundation }: FoundationCardProps) {
+export function FoundationCard({ foundation, isSaved = false }: FoundationCardProps) {
   return (
     <Link to={`/foundations/${foundation.id}`} className="block group">
       <article className="relative glass-strong rounded-2xl p-6 border border-white/10 transition-all duration-500 ease-out-expo overflow-hidden hover-lift">
@@ -24,8 +25,15 @@ export function FoundationCard({ foundation }: FoundationCardProps) {
             <h3 className="font-display text-lg font-bold text-foreground group-hover:text-primary transition-colors duration-300">
               {foundation.name}
             </h3>
-            <div className="p-2 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:scale-110 transition-all duration-300 ease-out-back">
-              <ChevronRight className="h-4 w-4 text-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 transition-all duration-300" />
+            <div className="flex items-center gap-1.5 shrink-0">
+              {isSaved && (
+                <div className="p-2 rounded-xl bg-accent/10 text-accent" title="Saved">
+                  <Bookmark className="h-4 w-4 fill-current" />
+                </div>
+              )}
+              <div className="p-2 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:scale-110 transition-all duration-300 ease-out-back">
+                <ChevronRight className="h-4 w-4 text-primary group-hover:text-primary-foreground group-hover:translate-x-0.5 transition-all duration-300" />
+              </div>
             </div>
           </div>
 
@@ -51,9 +59,9 @@ export function FoundationCard({ foundation }: FoundationCardProps) {
           </div>
 
           {/* Classes */}
-          <div className="flex items-center gap-3 pt-3 border-t border-white/10">
+          <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Classes</span>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {foundation.classesSupported.map((cls, index) => (
                 <span 
                   key={cls} 

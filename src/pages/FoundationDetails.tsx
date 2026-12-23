@@ -16,15 +16,20 @@ import {
   User,
   Sparkles
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { isFoundationSaved, toggleSavedFoundation } from '@/lib/savedFoundations';
 
 export default function FoundationDetails() {
   const { id } = useParams();
   const { toast } = useToast();
   const [isSaved, setIsSaved] = useState(false);
-  
+
   const foundation = foundations.find((f) => f.id === id);
+
+  useEffect(() => {
+    setIsSaved(foundation ? isFoundationSaved(foundation.id) : false);
+  }, [foundation]);
 
   if (!foundation) {
     return (
@@ -56,12 +61,13 @@ export default function FoundationDetails() {
   }
 
   const handleSave = () => {
-    setIsSaved(!isSaved);
+    const nextSaved = toggleSavedFoundation(foundation.id);
+    setIsSaved(nextSaved);
     toast({
-      title: isSaved ? 'Removed from saved' : 'Saved for later',
-      description: isSaved 
-        ? 'Foundation removed from your list' 
-        : 'You can find this in your saved foundations',
+      title: nextSaved ? 'Saved for later' : 'Removed from saved',
+      description: nextSaved
+        ? 'You can find this in your Saved list on the Foundations page.'
+        : 'Foundation removed from your saved list.',
     });
   };
 
@@ -107,7 +113,11 @@ export default function FoundationDetails() {
                       <div className="p-1 rounded-full bg-secondary/50">
                         <MapPin className="h-3 w-3" />
                       </div>
-                      <span>{foundation.location}, {foundation.district}</span>
+                      <span>
+                        {foundation.location.toLowerCase().includes(foundation.district.toLowerCase())
+                          ? foundation.location
+                          : `${foundation.location}, ${foundation.district}`}
+                      </span>
                     </div>
                   </div>
                   <Button
@@ -244,7 +254,7 @@ export default function FoundationDetails() {
                     <div>
                       <p className="text-xs text-muted-foreground">Phone</p>
                       <a 
-                        href={`tel:${foundation.phone}`} 
+                        href={`tel:${foundation.phone.replace(/\s+/g, '')}`} 
                         className="font-medium text-primary hover:underline"
                       >
                         {foundation.phone}
