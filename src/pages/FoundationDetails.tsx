@@ -62,6 +62,14 @@ export default function FoundationDetails() {
 
   const handleSave = () => {
     const nextSaved = toggleSavedFoundation(foundation.id);
+    if (isFoundationSaved(foundation.id) !== nextSaved) {
+      toast({
+        variant: 'destructive',
+        title: 'Could not update saved foundations',
+        description: 'Check that your browser allows site storage and try again.',
+      });
+      return;
+    }
     setIsSaved(nextSaved);
     toast({
       title: nextSaved ? 'Saved for later' : 'Removed from saved',
